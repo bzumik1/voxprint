@@ -101,6 +101,7 @@ class Recognizer:
         self._store = voiceprint_store(hass)
         self._seq = dict.fromkeys(self.satellites, 0)
         self._captured = dict.fromkeys(self.satellites, 0)
+        self._processed = dict.fromkeys(self.satellites, 0)
         self._teed: weakref.WeakSet[stt.SpeechToTextEntity] = weakref.WeakSet()
         self._unsub_satellites: CALLBACK_TYPE | None = None
         self._cancel_enroll: CALLBACK_TYPE | None = None
@@ -171,6 +172,13 @@ class Recognizer:
     def _on_satellite(self, event: Event[EventStateChangedData]) -> None:
         satellite = event.data["entity_id"]
         old, new = event.data["old_state"], event.data["new_state"]
+        goes_on = False
+        if new is not None and new.state == AssistSatelliteState.PROCESSING:
+            # The end of the satellite's previous answer sets it idle, also when it already listens again. So this may
+            # still be the request that was just heard: the mark tells, once per utterance.
+            seq = self._seq[satellite]
+            goes_on = seq != self._processed[satellite] and _UTTERANCE.get() == (weakref.ref(self), satellite, seq)
+            self._processed[satellite] = seq
         if new is not None and new.state == AssistSatelliteState.LISTENING:
             self._seq[satellite] += 1
             _UTTERANCE.set((weakref.ref(self), satellite, self._seq[satellite]))
@@ -183,6 +191,7 @@ class Recognizer:
             new is not None
             and new.state == AssistSatelliteState.PROCESSING
             and (old is None or old.state != AssistSatelliteState.PROCESSING)
+            and not goes_on
         ):
             # A run that starts past speech-to-text, such as STT on the satellite itself: there is no audio to
             # score, and the previous verdict must not stand for this request.

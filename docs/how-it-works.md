@@ -41,6 +41,9 @@ Each mark is good for one stream, and only while the satellite is listening to t
 the companion app, the browser, an automation or a satellite that isn't configured runs elsewhere and is
 never captured. Two satellites talking at once each get their own result.
 
+Someone may speak before the satellite has finished its previous answer. The end of that answer then sets
+it idle in the middle of the new request. The mark tells that the request goes on, so it keeps its result.
+
 ## Scoring
 
 When the speaker stops, before the engine has finished transcribing, the integration sends the
