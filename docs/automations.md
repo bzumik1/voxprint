@@ -1,5 +1,23 @@
 # Automations and scripts
 
+## Let the assistant know who is speaking
+
+An LLM conversation agent that may control devices (*Device control* in its options) gets the tool
+`voxprint__get_speaker` by itself, in conversations that start at a configured satellite. The agent decides
+when to call it: when asked "who am I?", or when the answer depends on who is asking. To have it greet
+people by name, ask for that in the agent's instructions.
+
+It returns the `speaker`'s name, or `null` with a `reason`: `no_match` when the voice matched nobody well
+enough, `too_short`, or `unavailable` when there is no score, for example because the app is stopped.
+
+- When the agent calls it, the speaker's name goes to the provider of its model, like the rest of the
+  conversation. An AI task that a script runs within the same request can get it too.
+- It informs the agent and protects nothing. The name can be wrong, and an agent can forget to ask or be
+  talked out of it. Don't give the agent anything the wrong person must not hear: put it in a script that
+  checks the speaker itself, as below, and remember that a similar voice can pass there too.
+- Home Assistant's own agent, without an LLM, has no tools.
+- It finds the request as the action below does, with the same limits.
+
 ## Ask who is speaking
 
 `voxprint.get_speaker` answers "who spoke the request that is being handled now". Call it from a script

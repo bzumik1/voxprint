@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator
 from typing import Any
 
-from homeassistant.components.assist_pipeline import PipelineStage
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
@@ -16,7 +14,7 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.voxprint.const import DOMAIN
-from fakes import BEDROOM, KITCHEN, VOICES, FakeApp, FakeSatellite, audio, voiceprint
+from fakes import BEDROOM, KITCHEN, VOICES, FakeApp, FakeSatellite, say, voiceprint
 
 NOBODY = {"speaker": None, "person": None, "user_id": None, "score": None}
 
@@ -26,17 +24,6 @@ def enrolled(voxprint: MockConfigEntry) -> MockConfigEntry:
     voiceprint(voxprint, "Alice").add(VOICES[1])
     voiceprint(voxprint, "Bob").add(VOICES[2])
     return voxprint
-
-
-async def say(satellite: FakeSatellite, voice: int, context: Context) -> None:
-    """One utterance, returning when STT ends: the score is still on its way."""
-
-    async def stream() -> AsyncIterator[bytes]:
-        yield audio(voice)
-
-    await satellite.async_accept_pipeline_from_satellite(
-        stream(), start_stage=PipelineStage.STT, end_stage=PipelineStage.STT, context=context
-    )
 
 
 async def ask(hass: HomeAssistant, context: Context, **data: Any) -> dict[str, Any]:

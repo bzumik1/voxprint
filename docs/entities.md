@@ -51,6 +51,9 @@ Each speaker is a device of its own.
 `voxprint.get_speaker` returns who spoke the request that is being handled:
 [automations.md](automations.md#ask-who-is-speaking) shows how to use it.
 
+LLM conversation agents get the same answer as a tool, `voxprint__get_speaker`:
+[automations.md](automations.md#let-the-assistant-know-who-is-speaking).
+
 ## Repairs
 
 | Repair | |

@@ -27,7 +27,7 @@ GET_SPEAKER_SCHEMA = vol.Schema(
 )
 
 
-async def _async_result_for(recognizer: Recognizer, context_id: str, timeout: float) -> Result:
+async def async_result_for(recognizer: Recognizer, context_id: str, timeout: float) -> Result:
     """The result of the utterance that started the request with this context, once it is scored.
 
     Only the last request of each satellite can be asked about: any other gives `no_utterance`, also when the
@@ -60,7 +60,7 @@ async def _async_get_speaker(call: ServiceCall) -> ServiceResponse:
     if not entries:
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_loaded")
     entry = entries[0]
-    result = await _async_result_for(entry.runtime_data, call.context.id, call.data[ATTR_TIMEOUT])
+    result = await async_result_for(entry.runtime_data, call.context.id, call.data[ATTR_TIMEOUT])
     speaker = entry.subentries.get(result.speaker) if result.speaker else None
     person = speaker.data.get(CONF_PERSON) if speaker else None
     person_state = call.hass.states.get(person) if person else None

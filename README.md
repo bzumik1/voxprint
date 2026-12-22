@@ -46,7 +46,10 @@ Both parts come from this repository.
    utterance, or `unknown`.
 4. [Calibrate the threshold](docs/enrollment.md#calibrate) with your own satellites and voices.
 
-A script that Assist calls can then answer only the right person:
+An LLM conversation agent with access to Assist can now tell who is asking: Voxprint gives it a tool for
+that, and there is nothing to set up. Ask it "who am I?".
+
+A script that Assist calls can answer only the right person:
 
 ```yaml
 - action: voxprint.get_speaker
